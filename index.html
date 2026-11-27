@@ -1,566 +1,1419 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>测测你的灵魂对应什么职业</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#6366F1',
-                        secondary: '#8B5CF6',
-                        accent: '#EC4899',
-                        dark: '#1E1B4B',
-                        light: '#F8FAFC'
-                    },
-                    fontFamily: {
-                        sans: ['Noto Sans SC', 'sans-serif'],
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.5s ease-out',
-                        'slide-up': 'slideUp 0.6s ease-out',
-                        'float': 'float 3s ease-in-out infinite',
-                        'pulse-slow': 'pulse 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0' },
-                            '100%': { opacity: '1' },
-                        },
-                        slideUp: {
-                            '0%': { opacity: '0', transform: 'translateY(30px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-10px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .text-gradient {
-                background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-            }
-            .bg-gradient-card {
-                background: linear-gradient(145deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.8) 100%);
-                backdrop-filter: blur(10px);
-            }
-            .bg-gradient-main {
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            }
-            .option-hover {
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            .option-hover:hover {
-                transform: translateX(8px);
-                box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.2);
-            }
-            .progress-bar {
-                background: linear-gradient(90deg, #6366F1, #8B5CF6, #EC4899);
-                background-size: 200% 100%;
-                animation: gradientMove 2s linear infinite;
-            }
-            @keyframes gradientMove {
-                0% { background-position: 0% 50%; }
-                100% { background-position: 200% 50%; }
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>测测你的灵魂对应什么职业</title>
+  <meta name="description" content="一个轻松有趣的灵魂职业人格测试。" />
+
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --ink: #1f2430;
+      --muted: #7f8797;
+      --line: #e8eaf0;
+      --primary: #6856e8;
+      --primary-dark: #4d3cc9;
+      --purple: #a48cff;
+      --pink: #ff8eb7;
+      --green: #83c9b8;
+      --yellow: #ffd47d;
+      --card: rgba(255, 255, 255, 0.88);
+      --shadow: 0 24px 70px rgba(62, 48, 118, 0.13);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family:
+        Inter,
+        "PingFang SC",
+        "Microsoft YaHei",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(164, 140, 255, 0.27), transparent 28%),
+        radial-gradient(circle at 90% 15%, rgba(255, 142, 183, 0.22), transparent 24%),
+        linear-gradient(135deg, #f7f8fc 0%, #f4f1ff 45%, #fff8f5 100%);
+      min-height: 100vh;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app-shell {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 50px;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 34px;
+      color: #696f80;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .brand strong {
+      color: var(--ink);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark {
+      width: 31px;
+      height: 31px;
+      margin-right: 9px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      box-shadow: 0 8px 20px rgba(104, 86, 232, 0.25);
+      font-size: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero {
+      min-height: 610px;
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      align-items: center;
+      gap: 48px;
+      padding: 54px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 38px;
+      background: rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 280px;
+      height: 280px;
+      top: -120px;
+      right: 20%;
+      background: rgba(164, 140, 255, 0.16);
+    }
+
+    .hero::after {
+      width: 180px;
+      height: 180px;
+      bottom: -80px;
+      left: 20%;
+      background: rgba(255, 142, 183, 0.15);
+    }
+
+    .hero-content,
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    .hero h1 {
+      max-width: 600px;
+      margin: 18px 0 20px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 1.04;
+      letter-spacing: -0.06em;
+    }
+
+    .hero h1 em {
+      color: var(--primary);
+      font-style: normal;
+    }
+
+    .hero-description {
+      max-width: 510px;
+      color: #71798c;
+      font-size: 16px;
+      line-height: 1.9;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 30px;
+    }
+
+    .pill {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #666d7e;
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 50px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.25s ease;
+      font-weight: 800;
+    }
+
+    .primary-btn {
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #8e6cf2);
+      box-shadow: 0 12px 24px rgba(104, 86, 232, 0.25);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(104, 86, 232, 0.32);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .secondary-btn {
+      color: #676d7e;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--line);
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--purple);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .hero-visual {
+      min-height: 390px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit {
+      width: min(100%, 390px);
+      aspect-ratio: 1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(104, 86, 232, 0.18);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 25%, transparent 26%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(164, 140, 255, 0.1));
+      box-shadow:
+        inset 0 0 50px rgba(255, 255, 255, 0.8),
+        0 25px 55px rgba(104, 86, 232, 0.12);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .orbit::before,
+    .orbit::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(104, 86, 232, 0.16);
+      border-radius: 50%;
+    }
+
+    .orbit::before {
+      inset: 12%;
+    }
+
+    .orbit::after {
+      inset: 25%;
+    }
+
+    .orbit-center {
+      width: 42%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(145deg, #6752e5, #a077f4);
+      box-shadow: 0 18px 36px rgba(104, 86, 232, 0.32);
+      text-align: center;
+    }
+
+    .orbit-center span {
+      display: block;
+      font-size: 42px;
+      margin-bottom: 4px;
+    }
+
+    .orbit-center small {
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .orbit-tag {
+      position: absolute;
+      z-index: 3;
+      padding: 12px 15px;
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 16px;
+      color: #555b6d;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 12px 24px rgba(62, 48, 118, 0.1);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tag-1 { top: 4%; left: 12%; }
+    .tag-2 { top: 26%; right: -2%; }
+    .tag-3 { bottom: 17%; right: 5%; }
+    .tag-4 { bottom: 5%; left: 12%; }
+    .tag-5 { top: 47%; left: -8%; }
+
+    .quiz-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-header h2 {
+      margin: 8px 0 0;
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: -0.04em;
+    }
+
+    .question-count {
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border-radius: 100px;
+      background: #e8e6f4;
+    }
+
+    .progress-bar {
+      width: 5%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--pink));
+      transition: width 0.35s ease;
+    }
+
+    .question-card {
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+    }
+
+    .question-card.question-in {
+      animation: cardIn 0.42s ease both;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .question-card h3 {
+      max-width: 680px;
+      margin: 12px 0 10px;
+      font-size: clamp(24px, 4vw, 38px);
+      line-height: 1.35;
+      letter-spacing: -0.04em;
+    }
+
+    .question-hint {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .option {
+      min-height: 88px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: #464d5d;
+      background: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      text-align: left;
+      transition: 0.22s ease;
+    }
+
+    .option:hover {
+      border-color: var(--purple);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(104, 86, 232, 0.1);
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: #f1efff;
+      box-shadow: 0 10px 22px rgba(104, 86, 232, 0.12);
+    }
+
+    .option-letter {
+      width: 31px;
+      height: 31px;
+      flex: 0 0 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--primary);
+      background: #eeebff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .option.selected .option-letter {
+      color: white;
+      background: var(--primary);
+    }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .quiz-actions .primary-btn {
+      margin-left: auto;
+    }
+
+    .result-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .result-card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(25px, 6vw, 62px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(255, 142, 183, 0.22), transparent 28%),
+        radial-gradient(circle at 0% 100%, rgba(164, 140, 255, 0.23), transparent 30%),
+        rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .result-card::before {
+      content: "✦";
+      position: absolute;
+      top: 28px;
+      right: 38px;
+      color: rgba(104, 86, 232, 0.25);
+      font-size: 30px;
+    }
+
+    .result-card::after {
+      content: "✦";
+      position: absolute;
+      bottom: 25px;
+      left: 38px;
+      color: rgba(255, 142, 183, 0.35);
+      font-size: 24px;
+    }
+
+    .result-kicker {
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+    }
+
+    .career-pair {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0 18px;
+    }
+
+    .career-name {
+      color: #7e8492;
+      font-size: clamp(19px, 3vw, 27px);
+      font-weight: 700;
+    }
+
+    .career-alias {
+      color: var(--primary);
+      font-size: clamp(43px, 8vw, 82px);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: -0.08em;
+      text-shadow: 0 9px 25px rgba(104, 86, 232, 0.16);
+    }
+
+    .tagline {
+      max-width: 660px;
+      margin: 0 auto;
+      color: #545b6b;
+      font-size: clamp(17px, 2vw, 22px);
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .result-divider {
+      width: 70px;
+      height: 4px;
+      margin: 28px auto;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--primary), var(--pink));
+    }
+
+    .result-intro {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    .insight-card {
+      padding: 21px;
+      border: 1px solid rgba(232, 234, 240, 0.9);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .insight-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .insight-card small {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+
+    .insight-card p {
+      margin: 0;
+      color: #555c6c;
+      line-height: 1.8;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .share-tip {
+      min-height: 20px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: #969bab;
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        width: min(100% - 20px, 680px);
+        padding-top: 20px;
+      }
+
+      .brand {
+        margin-bottom: 20px;
+      }
+
+      .hero {
+        min-height: auto;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 30px 22px 28px;
+        border-radius: 28px;
+      }
+
+      .hero h1 {
+        font-size: clamp(39px, 12vw, 60px);
+      }
+
+      .hero-description {
+        font-size: 14px;
+      }
+
+      .hero-visual {
+        min-height: 300px;
+        margin-top: 8px;
+      }
+
+      .orbit {
+        width: min(88vw, 330px);
+      }
+
+      .orbit-tag {
+        padding: 9px 11px;
+        font-size: 11px;
+      }
+
+      .tag-2 {
+        right: -4%;
+      }
+
+      .tag-5 {
+        left: -6%;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .question-card {
+        padding: 23px 18px;
+        border-radius: 24px;
+      }
+
+      .quiz-header {
+        align-items: center;
+      }
+
+      .quiz-header h2 {
+        font-size: 28px;
+      }
+
+      .question-card h3 {
+        font-size: 25px;
+      }
+
+      .option {
+        min-height: 70px;
+      }
+
+      .insight-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .insight-card.full {
+        grid-column: auto;
+      }
+
+      .result-card {
+        border-radius: 27px;
+      }
+
+      .career-pair {
+        gap: 6px;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .career-name {
+        font-size: 18px;
+      }
+
+      .career-alias {
+        font-size: 57px;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 font-sans">
-    <!-- 装饰背景元素 -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse-slow"></div>
-        <div class="absolute bottom-20 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 1s;"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-3xl"></div>
-    </div>
 
-    <div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-8">
-        <!-- 首页 -->
-        <div id="homePage" class="w-full max-w-lg animate-fade-in">
-            <div class="text-center mb-8">
-                <div class="inline-block mb-6 animate-float">
-                    <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center shadow-2xl shadow-primary/30">
-                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-                        </svg>
-                    </div>
-                </div>
-                <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-black text-dark mb-3 leading-tight">
-                    测测你的灵魂<br><span class="text-gradient">对应什么职业</span>
-                </h1>
-                <p class="text-slate-500 text-lg mb-8">20道题，解锁你灵魂深处的职业天赋</p>
-            </div>
+<body>
+  <div class="app-shell">
+    <header class="brand">
+      <div class="brand-left">
+        <span class="brand-mark">✦</span>
+        <strong>灵魂职业研究所</strong>
+      </div>
+      <span>趣味人格测试 · 约 3 分钟</span>
+    </header>
 
-            <div class="bg-gradient-card rounded-3xl p-8 shadow-xl shadow-slate-200/50 border border-white/60 mb-6">
-                <div class="space-y-4 mb-8">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                            <span class="text-primary font-bold">1</span>
-                        </div>
-                        <span class="text-slate-700">从日常习惯洞察性格特质</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                            <span class="text-secondary font-bold">2</span>
-                        </div>
-                        <span class="text-slate-700">多维度分析灵魂职业属性</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
-                            <span class="text-accent font-bold">3</span>
-                        </div>
-                        <span class="text-slate-700">生成专属结果页，一键分享</span>
-                    </div>
-                </div>
+    <!-- 首页 -->
+    <section id="landing" class="screen active">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="eyebrow">Soul Career Test</div>
+          <h1>测测你的灵魂<br /><em>对应什么职业</em></h1>
+          <p class="hero-description">
+            不考知识，不看简历，只观察你在日常生活里的选择。
+            20 道生活化问题，带你找到隐藏在性格深处的职业气质。
+          </p>
 
-                <button onclick="startTest()" class="w-full py-4 px-6 bg-gradient-to-r from-primary via-secondary to-accent text-white font-bold text-lg rounded-2xl shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transform hover:-translate-y-0.5 transition-all duration-300">
-                    开始测试
-                </button>
-            </div>
+          <div class="hero-meta">
+            <span class="pill">20 道单选题</span>
+            <span class="pill">无需登录</span>
+            <span class="pill">即时生成结果</span>
+            <span class="pill">仅供娱乐</span>
+          </div>
 
-            <p class="text-center text-slate-400 text-sm">· 趣味测试，仅供娱乐 ·</p>
+          <button id="startBtn" class="primary-btn">开始探索我的灵魂 →</button>
         </div>
 
-        <!-- 答题页 -->
-        <div id="quizPage" class="w-full max-w-lg hidden">
-            <!-- 进度条 -->
-            <div class="mb-6">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-sm font-medium text-slate-600">第 <span id="currentNum">1</span> / 20 题</span>
-                    <span id="progressText" class="text-sm font-medium text-primary">5%</span>
-                </div>
-                <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div id="progressBar" class="h-full progress-bar rounded-full transition-all duration-500 ease-out" style="width: 5%"></div>
-                </div>
+        <div class="hero-visual">
+          <div class="orbit">
+            <div class="orbit-center">
+              <div>
+                <span>☄</span>
+                <small>FIND<br />YOUR VIBE</small>
+              </div>
             </div>
 
-            <!-- 题目卡片 -->
-            <div class="bg-gradient-card rounded-3xl p-8 shadow-xl shadow-slate-200/50 border border-white/60 min-h-[400px] flex flex-col">
-                <h2 id="questionText" class="text-xl font-bold text-dark mb-6 leading-relaxed"></h2>
-                <div id="optionsContainer" class="space-y-3 flex-1"></div>
-            </div>
+            <div class="orbit-tag tag-1">观察力</div>
+            <div class="orbit-tag tag-2">想象力</div>
+            <div class="orbit-tag tag-3">共情力</div>
+            <div class="orbit-tag tag-4">行动力</div>
+            <div class="orbit-tag tag-5">表达欲</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-note">
+        本测试是趣味人格测试，不是职业考试，也不是专业心理诊断。
+      </p>
+    </section>
+
+    <!-- 答题页 -->
+    <section id="quiz" class="screen">
+      <div class="quiz-wrap">
+        <div class="quiz-header">
+          <div>
+            <div class="eyebrow">Questionnaire</div>
+            <h2>凭第一反应选择</h2>
+          </div>
+          <div id="questionCount" class="question-count">1 / 20</div>
         </div>
 
-        <!-- 加载页 -->
-        <div id="loadingPage" class="w-full max-w-lg hidden text-center">
-            <div class="bg-gradient-card rounded-3xl p-12 shadow-xl shadow-slate-200/50 border border-white/60">
-                <div class="w-20 h-20 mx-auto mb-6 relative">
-                    <div class="absolute inset-0 rounded-full border-4 border-slate-200"></div>
-                    <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin"></div>
-                    <div class="absolute inset-2 rounded-full border-4 border-transparent border-t-secondary animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
-                </div>
-                <h3 class="text-xl font-bold text-dark mb-2">正在分析你的灵魂属性</h3>
-                <p id="loadingTip" class="text-slate-500">计算性格维度中...</p>
-            </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar"></div>
         </div>
 
-        <!-- 结果页 -->
-        <div id="resultPage" class="w-full max-w-lg hidden animate-slide-up">
-            <div class="bg-white rounded-3xl shadow-2xl shadow-slate-300/30 overflow-hidden">
-                <!-- 结果头部 -->
-                <div class="bg-gradient-to-br from-primary via-secondary to-accent p-8 text-white text-center relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-                    <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
-                    
-                    <div class="relative z-10">
-                        <p class="text-white/80 text-sm mb-2">你的灵魂职业是</p>
-                        <h2 class="text-4xl font-black mb-4">讲 解 师</h2>
-                        <div class="inline-block px-4 py-1.5 bg-white/20 rounded-full text-sm backdrop-blur-sm">
-                            ✨ 知识传递者 · 灵魂引路人
-                        </div>
-                    </div>
-                </div>
+        <div id="questionCard" class="question-card">
+          <div class="eyebrow">生活观察题</div>
+          <h3 id="questionTitle"></h3>
+          <p class="question-hint">不用想太久，最像你的那个选项通常更接近答案。</p>
 
-                <!-- 结果内容 -->
-                <div class="p-8 space-y-6">
-                    <!-- 性格特点 -->
-                    <div>
-                        <h3 class="text-lg font-bold text-dark mb-3 flex items-center gap-2">
-                            <span class="w-1 h-5 bg-gradient-to-b from-primary to-secondary rounded-full"></span>
-                            性格特点
-                        </h3>
-                        <p class="text-slate-600 leading-relaxed">
-                            你天生就有一种把复杂事情讲明白的魔力。无论是生活琐事还是专业知识，经你之口总能变得清晰有趣。你乐于分享，享受帮助他人理解事物的成就感，表达逻辑清晰，观察力敏锐，总能捕捉到别人忽略的细节。
-                        </p>
-                    </div>
+          <div id="options" class="options"></div>
 
-                    <!-- 匹配理由 -->
-                    <div>
-                        <h3 class="text-lg font-bold text-dark mb-3 flex items-center gap-2">
-                            <span class="w-1 h-5 bg-gradient-to-b from-secondary to-accent rounded-full"></span>
-                            匹配理由
-                        </h3>
-                        <div class="space-y-2">
-                            <div class="flex items-start gap-3">
-                                <span class="text-primary mt-0.5">●</span>
-                                <span class="text-slate-600">表达欲强，擅长用语言传递价值</span>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span class="text-secondary mt-0.5">●</span>
-                                <span class="text-slate-600">逻辑清晰，善于拆解复杂信息</span>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span class="text-accent mt-0.5">●</span>
-                                <span class="text-slate-600">共情力强，懂得换位思考</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 隐藏优势 -->
-                    <div>
-                        <h3 class="text-lg font-bold text-dark mb-3 flex items-center gap-2">
-                            <span class="w-1 h-5 bg-gradient-to-b from-accent to-primary rounded-full"></span>
-                            隐藏优势
-                        </h3>
-                        <div class="bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 rounded-2xl p-5 border border-white/50">
-                            <p class="text-slate-700 leading-relaxed">
-                                你拥有<span class="font-bold text-primary">「化繁为简」</span>的特殊天赋。大多数人容易陷入细节迷宫，而你总能快速抓住核心，并用最通俗的语言传达出来。这种能力在任何时代都是稀缺资源。
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- 趣味彩蛋 -->
-                    <div>
-                        <h3 class="text-lg font-bold text-dark mb-3 flex items-center gap-2">
-                            <span class="w-1 h-5 bg-gradient-to-b from-primary to-accent rounded-full"></span>
-                            趣味彩蛋
-                        </h3>
-                        <p class="text-slate-600 leading-relaxed">
-                            据说灵魂是讲解师的人，小时候都有过对着空气讲课、或者给同学讲题讲到上瘾的经历。你有没有中枪？🙈
-                        </p>
-                    </div>
-
-                    <!-- 专属文案 -->
-                    <div class="bg-gradient-to-r from-dark to-slate-800 rounded-2xl p-6 text-center">
-                        <p class="text-white/60 text-sm mb-2">✨ 专属灵魂文案</p>
-                        <p class="text-white font-bold text-lg">
-                            "世界是一本大书，<br>而你生来就是翻书人"
-                        </p>
-                    </div>
-                </div>
-
-                <!-- 操作按钮 -->
-                <div class="px-8 pb-8 space-y-3">
-                    <button onclick="restartTest()" class="w-full py-4 px-6 bg-gradient-to-r from-primary via-secondary to-accent text-white font-bold rounded-2xl shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transform hover:-translate-y-0.5 transition-all duration-300">
-                        再测一次
-                    </button>
-                    <p class="text-center text-slate-400 text-xs">长按截图，分享给你的朋友</p>
-                </div>
-            </div>
+          <div class="quiz-actions">
+            <button id="backBtn" class="secondary-btn">← 上一题</button>
+            <button id="nextBtn" class="primary-btn" disabled>下一题 →</button>
+          </div>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <script>
-        // 题目数据
-        const questions = [
-            {
-                question: "周末休息时，你更倾向于？",
-                options: [
-                    { text: "宅在家里看书、刷视频充电", dimensions: { introvert: 2, thinker: 1 } },
-                    { text: "约三五好友聚会聊天", dimensions: { extrovert: 2, social: 1 } },
-                    { text: "去探索一家新开的店或景点", dimensions: { explorer: 2, creative: 1 } },
-                    { text: "在家研究一项新技能/菜谱", dimensions: { builder: 2, thinker: 1 } }
-                ]
-            },
-            {
-                question: "朋友遇到难题来找你倾诉，你通常会？",
-                options: [
-                    { text: "先共情安慰，再帮他分析问题", dimensions: { helper: 2, thinker: 1 } },
-                    { text: "直接给出解决方案和建议", dimensions: { leader: 2, thinker: 1 } },
-                    { text: "陪着他吐槽，情绪价值拉满", dimensions: { social: 2, helper: 1 } },
-                    { text: "分享自己类似的经历和感悟", dimensions: { teacher: 2, helper: 1 } }
-                ]
-            },
-            {
-                question: "在一个陌生的聚会上，你通常是？",
-                options: [
-                    { text: "主动和大家搭话，活跃气氛", dimensions: { extrovert: 2, leader: 1 } },
-                    { text: "和熟悉的人待在一起聊天", dimensions: { introvert: 1, social: 1 } },
-                    { text: "默默观察每个人的状态", dimensions: { observer: 2, thinker: 1 } },
-                    { text: "找到感兴趣的话题就会聊很多", dimensions: { thinker: 1, creative: 1 } }
-                ]
-            },
-            {
-                question: "做决定时，你更依赖？",
-                options: [
-                    { text: "逻辑分析和数据事实", dimensions: { thinker: 2, builder: 1 } },
-                    { text: "直觉和内心感受", dimensions: { creative: 2, feeler: 1 } },
-                    { text: "过往经验和他人建议", dimensions: { teacher: 1, helper: 1 } },
-                    { text: "利弊权衡后快速判断", dimensions: { leader: 2, thinker: 1 } }
-                ]
-            },
-            {
-                question: "看到一篇很有道理的文章，你会？",
-                options: [
-                    { text: "收藏起来慢慢消化", dimensions: { thinker: 1, builder: 1 } },
-                    { text: "立刻转发分享给朋友", dimensions: { teacher: 2, social: 1 } },
-                    { text: "忍不住在评论区发表看法", dimensions: { thinker: 1, leader: 1 } },
-                    { text: "整理成自己的理解记下来", dimensions: { builder: 2, thinker: 1 } }
-                ]
-            },
-            {
-                question: "工作/学习中，你更享受哪个过程？",
-                options: [
-                    { text: "攻克难题，达成目标", dimensions: { leader: 2, builder: 1 } },
-                    { text: "和团队协作一起进步", dimensions: { helper: 2, social: 1 } },
-                    { text: "把学到的东西教给别人", dimensions: { teacher: 2, helper: 1 } },
-                    { text: "创意迸发，产出新想法", dimensions: { creative: 2, explorer: 1 } }
-                ]
-            },
-            {
-                question: "你觉得以下哪种赞美最让你开心？",
-                options: [
-                    { text: "你真的太靠谱了", dimensions: { builder: 2, leader: 1 } },
-                    { text: "和你聊天太舒服了", dimensions: { social: 2, helper: 1 } },
-                    { text: "你讲得好清楚明白", dimensions: { teacher: 2, thinker: 1 } },
-                    { text: "你想法好有创意", dimensions: { creative: 2, explorer: 1 } }
-                ]
-            },
-            {
-                question: "压力大的时候，你会怎么解压？",
-                options: [
-                    { text: "找人倾诉，把情绪说出来", dimensions: { social: 2, feeler: 1 } },
-                    { text: "自己消化，独处放空", dimensions: { introvert: 2, thinker: 1 } },
-                    { text: "做点别的事转移注意力", dimensions: { explorer: 2, creative: 1 } },
-                    { text: "分析压力来源并解决它", dimensions: { thinker: 2, leader: 1 } }
-                ]
-            },
-            {
-                question: "在团体项目中，你常扮演的角色是？",
-                options: [
-                    { text: "统筹全局的组织者", dimensions: { leader: 2, builder: 1 } },
-                    { text: "出谋划策的创意担当", dimensions: { creative: 2, explorer: 1 } },
-                    { text: "协调关系的润滑剂", dimensions: { helper: 2, social: 1 } },
-                    { text: "分享经验的指导者", dimensions: { teacher: 2, helper: 1 } }
-                ]
-            },
-            {
-                question: "你对以下哪类内容最感兴趣？",
-                options: [
-                    { text: "科普知识、人文历史", dimensions: { thinker: 2, teacher: 1 } },
-                    { text: "情感故事、生活感悟", dimensions: { feeler: 2, social: 1 } },
-                    { text: "技能教程、干货分享", dimensions: { builder: 2, teacher: 1 } },
-                    { text: "艺术创作、设计美学", dimensions: { creative: 2, explorer: 1 } }
-                ]
-            },
-            {
-                question: "别人向你请教问题时，你的第一反应是？",
-                options: [
-                    { text: "很开心，耐心讲清楚", dimensions: { teacher: 2, helper: 1 } },
-                    { text: "有点紧张，怕讲不好", dimensions: { introvert: 1, feeler: 1 } },
-                    { text: "直接告诉他怎么做", dimensions: { leader: 2, builder: 1 } },
-                    { text: "让他先自己想想看", dimensions: { thinker: 2, leader: 1 } }
-                ]
-            },
-            {
-                question: "以下哪种生活状态最吸引你？",
-                options: [
-                    { text: "稳定有序，按计划进行", dimensions: { builder: 2, thinker: 1 } },
-                    { text: "充满变化，每天都新鲜", dimensions: { explorer: 2, creative: 1 } },
-                    { text: "温暖热闹，有人陪伴", dimensions: { social: 2, helper: 1 } },
-                    { text: "持续成长，不断输出价值", dimensions: { teacher: 2, leader: 1 } }
-                ]
-            },
-            {
-                question: "如果要上台分享，你会？",
-                options: [
-                    { text: "精心准备，反复演练", dimensions: { builder: 2, teacher: 1 } },
-                    { text: "列个大纲，临场发挥", dimensions: { creative: 2, leader: 1 } },
-                    { text: "有点紧张但还是会做好", dimensions: { introvert: 1, thinker: 1 } },
-                    { text: "享受分享的过程", dimensions: { teacher: 2, extrovert: 1 } }
-                ]
-            },
-            {
-                question: "你更看重一件事的？",
-                options: [
-                    { text: "结果和实际价值", dimensions: { leader: 2, builder: 1 } },
-                    { text: "过程中的体验感受", dimensions: { feeler: 2, explorer: 1 } },
-                    { text: "能否帮助到他人", dimensions: { helper: 2, teacher: 1 } },
-                    { text: "是否有新意和创意", dimensions: { creative: 2, explorer: 1 } }
-                ]
-            },
-            {
-                question: "和人争论时，你通常会？",
-                options: [
-                    { text: "摆事实讲道理，以理服人", dimensions: { thinker: 2, leader: 1 } },
-                    { text: "不想吵架，选择妥协", dimensions: { helper: 1, feeler: 1 } },
-                    { text: "试图说服对方接受观点", dimensions: { teacher: 2, leader: 1 } },
-                    { text: "求同存异，保留意见", dimensions: { thinker: 1, observer: 1 } }
-                ]
-            },
-            {
-                question: "闲暇时，你更喜欢哪种娱乐方式？",
-                options: [
-                    { text: "看纪录片、公开课", dimensions: { thinker: 2, teacher: 1 } },
-                    { text: "追剧、刷综艺", dimensions: { social: 1, feeler: 1 } },
-                    { text: "做手工、画画等创作", dimensions: { creative: 2, builder: 1 } },
-                    { text: "运动、户外活动", dimensions: { explorer: 2, leader: 1 } }
-                ]
-            },
-            {
-                question: "你觉得自己最核心的价值在于？",
-                options: [
-                    { text: "解决问题的能力", dimensions: { builder: 2, leader: 1 } },
-                    { text: "带给别人温暖", dimensions: { helper: 2, social: 1 } },
-                    { text: "传递知识与见解", dimensions: { teacher: 2, thinker: 1 } },
-                    { text: "创造新的可能性", dimensions: { creative: 2, explorer: 1 } }
-                ]
-            },
-            {
-                question: "面对陌生领域的知识，你会？",
-                options: [
-                    { text: "深入研究，搞懂原理", dimensions: { thinker: 2, builder: 1 } },
-                    { text: "浅尝辄止，了解大概", dimensions: { explorer: 1, creative: 1 } },
-                    { text: "学会后想分享给别人", dimensions: { teacher: 2, helper: 1 } },
-                    { text: "看有没有实用价值", dimensions: { leader: 2, builder: 1 } }
-                ]
-            },
-            {
-                question: "以下哪个比喻最像你？",
-                options: [
-                    { text: "一盏灯，照亮别人", dimensions: { teacher: 2, helper: 1 } },
-                    { text: "一座山，可靠稳重", dimensions: { builder: 2, leader: 1 } },
-                    { text: "一阵风，自由灵动", dimensions: { creative: 2, explorer: 1 } },
-                    { text: "一团火，温暖热情", dimensions: { social: 2, extrovert: 1 } }
-                ]
-            },
-            {
-                question: "如果能拥有一项天赋，你希望是？",
-                options: [
-                    { text: "过目不忘的记忆力", dimensions: { thinker: 2, builder: 1 } },
-                    { text: "魅力十足的表达力", dimensions: { teacher: 2, leader: 1 } },
-                    { text: "源源不断的创造力", dimensions: { creative: 2, explorer: 1 } },
-                    { text: "洞察人心的共情力", dimensions: { helper: 2, feeler: 1 } }
-                ]
-            }
-        ];
+    <!-- 结果页 -->
+    <section id="result" class="screen">
+      <div class="result-wrap">
+        <div class="result-card">
+          <div class="result-kicker">你的灵魂职业是</div>
 
-        // 状态管理
-        let currentQuestion = 0;
-        let scores = {};
-        const loadingTips = [
-            "计算性格维度中...",
-            "分析你的潜意识偏好...",
-            "匹配灵魂职业属性...",
-            "生成专属结果报告...",
-            "正在解锁隐藏彩蛋..."
-        ];
+          <div id="careerPair" class="career-pair"></div>
+          <div id="tagline" class="tagline"></div>
 
-        // 开始测试
-        function startTest() {
-            document.getElementById('homePage').classList.add('hidden');
-            document.getElementById('quizPage').classList.remove('hidden');
-            document.getElementById('quizPage').classList.add('animate-fade-in');
-            currentQuestion = 0;
-            scores = {};
-            showQuestion();
+          <div class="result-divider"></div>
+
+          <p id="resultIntro" class="result-intro"></p>
+
+          <div class="insight-grid">
+            <article class="insight-card">
+              <small>性格特点</small>
+              <p id="personality"></p>
+            </article>
+
+            <article class="insight-card">
+              <small>匹配理由</small>
+              <p id="reason"></p>
+            </article>
+
+            <article class="insight-card">
+              <small>隐藏优势</small>
+              <p id="advantage"></p>
+            </article>
+
+            <article class="insight-card">
+              <small>趣味彩蛋</small>
+              <p id="easterEgg"></p>
+            </article>
+
+            <article class="insight-card full">
+              <small>适合你的工作状态</small>
+              <p id="workStyle"></p>
+            </article>
+          </div>
+
+          <div class="result-actions">
+            <button id="shareBtn" class="primary-btn">分享我的结果</button>
+            <button id="restartBtn" class="secondary-btn">重新测试</button>
+          </div>
+
+          <div id="shareTip" class="share-tip"></div>
+        </div>
+
+        <p class="footer-note">
+          结果仅代表本次选择形成的趣味画像，不代表真实职业能力或人生定论。
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "难得的周末，你最想怎么开启？",
+        options: [
+          { text: "把房间重新整理一遍，顺便给物品分类", scores: { order: 2, precision: 1 } },
+          { text: "临时买张票，去一个没去过的地方", scores: { exploration: 2, creativity: 1 } },
+          { text: "约朋友吃饭聊天，听听最近发生的事", scores: { empathy: 2, expression: 1 } },
+          { text: "寻找一家新咖啡店，研究菜单和环境", scores: { taste: 2, precision: 1 } }
+        ]
+      },
+      {
+        title: "面对一张很长的菜单，你通常会？",
+        options: [
+          { text: "直接点店里的招牌或主厨推荐", scores: { taste: 2, exploration: 1 } },
+          { text: "选择自己熟悉、不会踩雷的那几样", scores: { order: 2, precision: 1 } },
+          { text: "认真看配料、做法和口味差异", scores: { logic: 2, precision: 1 } },
+          { text: "先看图片，突然灵感来了就点新东西", scores: { creativity: 2, taste: 1 } }
+        ]
+      },
+      {
+        title: "朋友临时迟到半小时，你会？",
+        options: [
+          { text: "先问问是不是路上遇到什么问题", scores: { empathy: 2, expression: 1 } },
+          { text: "直接确认新的见面时间，解决问题最重要", scores: { logic: 2, order: 1 } },
+          { text: "自己先找点事做，顺便和周围人聊聊天", scores: { expression: 2, exploration: 1 } },
+          { text: "重新安排后面的时间，避免计划全乱", scores: { order: 2, precision: 1 } }
+        ]
+      },
+      {
+        title: "如果去一座陌生城市，你最期待什么？",
+        options: [
+          { text: "老街、旧建筑，以及这里曾经发生过的故事", scores: { history: 2, exploration: 1 } },
+          { text: "观察城市布局，研究路线和建筑细节", scores: { spatial: 2, logic: 1 } },
+          { text: "找当地人推荐的小吃和特色餐馆", scores: { taste: 2, exploration: 1 } },
+          { text: "不做太多攻略，边走边发现惊喜", scores: { exploration: 2, empathy: 1 } }
+        ]
+      },
+      {
+        title: "遇到一个需要自己修理的小物件，你会？",
+        options: [
+          { text: "先拆开看看内部结构到底怎么回事", scores: { precision: 2, logic: 1 } },
+          { text: "不一定按原样修，顺便改造成更有趣的样子", scores: { creativity: 2, spatial: 1 } },
+          { text: "找说明书，一步一步按顺序来", scores: { order: 2, precision: 1 } },
+          { text: "找擅长的人帮忙，自己负责提供支持", scores: { empathy: 1, expression: 2 } }
+        ]
+      },
+      {
+        title: "一群人聚餐时，你更像哪一种角色？",
+        options: [
+          { text: "负责让大家都聊得起来，不冷场", scores: { expression: 2, empathy: 1 } },
+          { text: "记住每个人的忌口和偏好", scores: { empathy: 2, taste: 1 } },
+          { text: "计算预算、分配费用、确认时间", scores: { logic: 2, order: 1 } },
+          { text: "负责挑选餐厅和搭配菜品", scores: { taste: 2, creativity: 1 } }
+        ]
+      },
+      {
+        title: "给重要的人挑礼物，你最看重？",
+        options: [
+          { text: "礼物背后的回忆和专属意义", scores: { empathy: 2, creativity: 1 } },
+          { text: "材质、做工和细节是否足够好", scores: { precision: 2, taste: 1 } },
+          { text: "实用、整洁，而且对方真的用得上", scores: { order: 2, empathy: 1 } },
+          { text: "它有没有一段特别的来历或故事", scores: { history: 2, exploration: 1 } }
+        ]
+      },
+      {
+        title: "经过一座漂亮的老建筑时，你第一眼会注意？",
+        options: [
+          { text: "砖石、纹理、材质和工艺细节", scores: { precision: 2, spatial: 1 } },
+          { text: "想象这里过去发生过什么", scores: { history: 2, creativity: 1 } },
+          { text: "找一个最好的角度把它拍下来", scores: { creativity: 2, spatial: 1 } },
+          { text: "马上搜索它的城市故事和来历", scores: { exploration: 2, expression: 1 } }
+        ]
+      },
+      {
+        title: "面对一个快到截止日期的任务，你会？",
+        options: [
+          { text: "拆成几个阶段，按计划逐个完成", scores: { order: 2, logic: 1 } },
+          { text: "先处理最容易被忽略的细节", scores: { precision: 2, order: 1 } },
+          { text: "找人讨论，边交流边激发灵感", scores: { expression: 1, creativity: 2 } },
+          { text: "判断哪些内容最关键，优先解决核心问题", scores: { logic: 2, precision: 1 } }
+        ]
+      },
+      {
+        title: "拍照时，什么最容易吸引你的注意？",
+        options: [
+          { text: "光影、纹理和画面里的细小变化", scores: { precision: 2, taste: 1 } },
+          { text: "人物当下的情绪和自然瞬间", scores: { empathy: 2, creativity: 1 } },
+          { text: "线条、对称、空间和几何结构", scores: { spatial: 2, precision: 1 } },
+          { text: "奇怪的角度、不寻常的构图", scores: { creativity: 2, exploration: 1 } }
+        ]
+      },
+      {
+        title: "如果要自己做一顿饭，你会？",
+        options: [
+          { text: "严格称量食材，按照步骤来", scores: { precision: 2, order: 1 } },
+          { text: "看现有食材自由发挥", scores: { creativity: 2, taste: 1 } },
+          { text: "根据一起吃饭的人调整口味", scores: { empathy: 2, taste: 1 } },
+          { text: "研究这道菜的来源和传统做法", scores: { history: 1, taste: 2 } }
+        ]
+      },
+      {
+        title: "和别人意见不一致时，你更倾向于？",
+        options: [
+          { text: "拿出事实、证据和清晰的逻辑", scores: { logic: 2, precision: 1 } },
+          { text: "先把双方的观点都讲清楚", scores: { empathy: 2, expression: 1 } },
+          { text: "用更有说服力的表达争取对方理解", scores: { expression: 2, logic: 1 } },
+          { text: "暂时冷静，之后再找合适的时机沟通", scores: { order: 1, empathy: 1 } }
+        ]
+      },
+      {
+        title: "学习一个新东西时，你最喜欢的方式是？",
+        options: [
+          { text: "学会后讲给别人听，最好还能举例", scores: { expression: 2, empathy: 1 } },
+          { text: "先理解它背后的结构和规则", scores: { logic: 2, precision: 1 } },
+          { text: "把知识串成时间线或故事", scores: { history: 2, creativity: 1 } },
+          { text: "直接做个项目，在实践中摸索", scores: { creativity: 2, exploration: 1 } }
+        ]
+      },
+      {
+        title: "你理想中的房间是什么感觉？",
+        options: [
+          { text: "每样东西都有固定位置，找起来很快", scores: { order: 2, logic: 1 } },
+          { text: "干净到连边角都经得起检查", scores: { precision: 2, order: 1 } },
+          { text: "颜色、材质和氛围都很舒服", scores: { taste: 2, creativity: 1 } },
+          { text: "不用太完美，但要适合朋友来玩", scores: { expression: 1, empathy: 2 } }
+        ]
+      },
+      {
+        title: "别人最容易夸你哪一点？",
+        options: [
+          { text: "靠谱，交给你的事情很少出错", scores: { order: 2, precision: 1 } },
+          { text: "看问题很准，总能发现关键细节", scores: { logic: 1, precision: 2 } },
+          { text: "脑子里总有奇奇怪怪但有趣的想法", scores: { creativity: 2, exploration: 1 } },
+          { text: "很会照顾别人，和你相处很舒服", scores: { empathy: 2, expression: 1 } }
+        ]
+      },
+      {
+        title: "如果逛博物馆，你会怎样参观？",
+        options: [
+          { text: "认真听讲解，喜欢知道展品背后的时代故事", scores: { history: 2, expression: 1 } },
+          { text: "凑近观察材质、工艺和保存状态", scores: { precision: 2, history: 1 } },
+          { text: "规划最顺的参观路线和空间顺序", scores: { spatial: 2, order: 1 } },
+          { text: "寻找最打动自己的作品并拍下来", scores: { creativity: 2, taste: 1 } }
+        ]
+      },
+      {
+        title: "心情不太好的时候，你会怎么让自己缓过来？",
+        options: [
+          { text: "出去走走，让环境变化带自己换频道", scores: { exploration: 2, empathy: 1 } },
+          { text: "写点东西、画画或听音乐", scores: { creativity: 2, taste: 1 } },
+          { text: "找一个信任的人聊一聊", scores: { empathy: 2, expression: 1 } },
+          { text: "分析到底是什么触发了这种情绪", scores: { logic: 2, precision: 1 } }
+        ]
+      },
+      {
+        title: "计划突然发生变化时，你的第一反应是？",
+        options: [
+          { text: "有点兴奋，新的路线也许更有意思", scores: { exploration: 2, creativity: 1 } },
+          { text: "迅速列出备选方案和后续安排", scores: { order: 2, logic: 1 } },
+          { text: "先观察大家的状态，再决定怎么调整", scores: { empathy: 1, precision: 1 } },
+          { text: "想办法把变化变成一个更好的版本", scores: { creativity: 2, spatial: 1 } }
+        ]
+      },
+      {
+        title: "评价一家餐厅时，你最关注什么？",
+        options: [
+          { text: "味道层次、口感和食材之间的平衡", scores: { taste: 2, precision: 1 } },
+          { text: "服务细节、摆盘和整体完成度", scores: { precision: 2, taste: 1 } },
+          { text: "餐厅有没有独特的氛围和故事感", scores: { expression: 1, creativity: 1 } },
+          { text: "价格、稳定性和是否值得再次光顾", scores: { logic: 2, order: 1 } }
+        ]
+      },
+      {
+        title: "如果拥有一个专属工作室，你想用来做什么？",
+        options: [
+          { text: "修复旧物，研究它们身上的时间痕迹", scores: { history: 1, precision: 2 } },
+          { text: "做造型、研究颜色，让人变得更有精神", scores: { expression: 1, taste: 2 } },
+          { text: "设计空间、画图纸、搭建自己的结构", scores: { spatial: 2, logic: 1 } },
+          { text: "组织工作坊，让不同的人分享想法", scores: { empathy: 1, expression: 2 } }
+        ]
+      }
+    ];
+
+    const careers = [
+      {
+        key: "jewel",
+        name: "珠宝鉴定师",
+        alias: "讲鉴师",
+        weights: { precision: 3, taste: 2, logic: 1 },
+        tagline: "你不只是看见闪耀，你还看得出闪耀为什么成立。",
+        personality: "细致、克制、有审美判断力。你不会被表面光泽轻易带走，而是习惯观察材质、比例、纹理和那些别人容易忽略的细节。",
+        reason: "你的选择同时体现了精准观察、品质意识和理性判断。你适合在复杂信息中寻找真正有价值的部分。",
+        advantage: "你拥有一种安静但可靠的辨别力，越是容易混淆的东西，越能凸显你的厉害。",
+        easter: "你逛商场时可能会无意识地检查首饰的切面、包装和灯光。",
+        workStyle: "适合安静、专业、有标准可依循，同时又需要审美眼光的工作环境。"
+      },
+      {
+        key: "barber",
+        name: "理发师",
+        alias: "讲剪师",
+        weights: { expression: 3, taste: 2, empathy: 2, creativity: 1 },
+        tagline: "你剪掉的不是头发，是别人身上那点没被看见的自信。",
+        personality: "会观察，也会沟通；有审美，但不只追求好看，还在意一个人适不适合、舒不舒服。",
+        reason: "你很在意人与人的互动，也有把抽象感觉变成具体风格的能力。你擅长让别人变得更像自己。",
+        advantage: "你能迅速捕捉一个人的气质，并用很生活化的方式给出恰到好处的建议。",
+        easter: "你很可能拥有一个隐藏技能：在脑中给路人的发型打分。",
+        workStyle: "适合变化多、交流多、能直接看到成果，并且允许审美自由发挥的工作状态。"
+      },
+      {
+        key: "cleaner",
+        name: "保洁员",
+        alias: "讲洁师",
+        weights: { order: 3, precision: 2, empathy: 1 },
+        tagline: "世界乱不乱不重要，重要的是你知道从哪里开始变整齐。",
+        personality: "务实、耐心、执行力强。你对混乱有敏锐感知，也愿意一步一步把事情恢复到舒服的状态。",
+        reason: "你的答案透露出强烈的秩序感和细节意识。你不是单纯追求干净，而是在创造一个更适合生活的环境。",
+        advantage: "你能发现别人忽视的脏乱、漏洞和隐患，并且真的愿意动手解决。",
+        easter: "你去别人家做客时，可能会偷偷注意他们的收纳方式。",
+        workStyle: "适合目标清晰、成果可见、能够通过行动持续改善环境的工作。"
+      },
+      {
+        key: "guide",
+        name: "导游 / 博物馆讲解员",
+        alias: "讲解师",
+        weights: { exploration: 3, expression: 2, history: 1, empathy: 1 },
+        tagline: "你走过的地方，都会因为你的讲述多出一层光。",
+        personality: "好奇、外向、有故事感。你喜欢发现新鲜事，更喜欢把新鲜事讲给别人听。",
+        reason: "你兼具探索欲和表达欲，而且会在意听众是否跟得上。你不仅知道路，还知道怎样让别人觉得这条路值得走。",
+        advantage: "你能把冷知识、历史细节和现场氛围组合成一个让人记住的故事。",
+        easter: "朋友旅行时找你做攻略，最后往往会收到一份小型城市纪录片。",
+        workStyle: "适合移动中工作、与人交流、不断接触新地点和新故事的状态。"
+      },
+      {
+        key: "teacher",
+        name: "教师",
+        alias: "讲介师",
+        weights: { empathy: 3, expression: 2, creativity: 1 },
+        tagline: "你擅长把‘我懂了’变成别人眼睛里的光。",
+        personality: "耐心、温和、有解释复杂问题的能力。你会关注别人是否真正理解，而不是只满足于自己说完。",
+        reason: "你的选择体现了共情、表达和启发能力。你很自然地会站到对方的角度重新组织语言。",
+        advantage: "你能发现别人卡在哪里，并找到适合这个人的表达方式。",
+        easter: "你给朋友推荐东西时，常常会顺手附送一套使用说明。",
+        workStyle: "适合长期陪伴、持续反馈、能够看见他人成长的工作环境。"
+      },
+      {
+        key: "lawyer",
+        name: "律师",
+        alias: "讲戒师",
+        weights: { logic: 3, expression: 2, precision: 1 },
+        tagline: "你不是爱较真，你只是觉得重要的事值得说清楚。",
+        personality: "逻辑清晰、边界感强、表达有力量。你面对混乱时，会本能地寻找证据、规则和关键矛盾。",
+        reason: "你倾向于把问题拆开、厘清，再用有说服力的方式表达立场。你对模糊和不公平尤其敏感。",
+        advantage: "你能在复杂争论中快速提炼重点，并找到最有效的说法。",
+        easter: "你和别人聊天时，偶尔会不自觉地说出‘这个要看具体情况’。",
+        workStyle: "适合信息密度高、需要判断力、表达力和原则感的工作。"
+      },
+      {
+        key: "chef",
+        name: "厨师",
+        alias: "酱界师",
+        weights: { taste: 3, creativity: 2, precision: 1, order: 1 },
+        tagline: "你的灵感有味道，而且通常还会让人想再来一碗。",
+        personality: "感受力强、敢于尝试、对味道和氛围都很敏感。你喜欢把普通材料变成有记忆点的体验。",
+        reason: "你同时拥有味觉想象力和动手创造力，既能尊重方法，也不排斥临场发挥。",
+        advantage: "你能从有限条件里组合出意外的可能，尤其擅长把‘差不多’变成‘有点惊艳’。",
+        easter: "你可能会在吃完一道菜后，认真猜测里面到底放了什么。",
+        workStyle: "适合节奏感强、有即时反馈、能通过创造带给别人快乐的工作环境。"
+      },
+      {
+        key: "history",
+        name: "历史老师",
+        alias: "讲解史",
+        weights: { history: 3, expression: 2, logic: 1 },
+        tagline: "你相信过去不是旧闻，而是今天仍在发光的线索。",
+        personality: "有时间感、故事感和连接能力。你喜欢追问事情从哪里来，也擅长把零散事实串成完整脉络。",
+        reason: "你对历史、背景和来龙去脉有天然兴趣，同时愿意把知识讲得有画面、有情绪。",
+        advantage: "你能从一个细节里看见更大的时代背景，把看似遥远的事情讲得很近。",
+        easter: "你看影视剧时，常常会顺手搜索里面的历史原型。",
+        workStyle: "适合研究、讲述、梳理脉络，并把知识转化为故事的工作状态。"
+      },
+      {
+        key: "poet",
+        name: "诗歌评论家",
+        alias: "讲解诗",
+        weights: { creativity: 3, expression: 2, empathy: 1, history: 1 },
+        tagline: "别人看到一句话，你能听见它背后的天气。",
+        personality: "敏感、浪漫、富有联想力。你注意语言的温度、情绪和留白，也愿意为细微感受找到准确表达。",
+        reason: "你的答案显示出较强的情绪感受力和审美联想能力。你不满足于知道‘是什么’，还想知道‘它让人感觉如何’。",
+        advantage: "你能够捕捉那些难以言明的情绪，并把它们说成别人听得懂的话。",
+        easter: "你有可能给聊天记录里一句普通的话加上完全不同的文学解释。",
+        workStyle: "适合阅读、创作、评论、观察情绪和处理语言质感的工作。"
+      },
+      {
+        key: "foodCritic",
+        name: "美食评论家",
+        alias: "讲解食",
+        weights: { taste: 3, precision: 2, logic: 1 },
+        tagline: "你不是挑剔，你只是愿意认真对待每一口。",
+        personality: "敏锐、讲究、有判断标准。你能感受到味道，也会关注服务、环境、价格和整体体验。",
+        reason: "你不仅在意好不好吃，还会分析它为什么好吃、值不值得以及能不能稳定地好吃。",
+        advantage: "你拥有把主观感受整理成清晰评价的能力，能让别人少走很多美食弯路。",
+        easter: "你说‘随便吃点’的时候，心里其实已经排除了十家店。",
+        workStyle: "适合需要持续体验、比较、记录并输出观点的工作。"
+      },
+      {
+        key: "photographer",
+        name: "摄影师",
+        alias: "讲解视",
+        weights: { creativity: 3, precision: 2, spatial: 2, taste: 1 },
+        tagline: "你不只是拍下世界，你在决定世界该如何被看见。",
+        personality: "观察敏锐、审美独立、擅长捕捉瞬间。你会注意光线、构图，也会关注画面里的情绪。",
+        reason: "你既能看见细节，又能感受整体氛围，说明你拥有把现实重新组织成画面的能力。",
+        advantage: "你能从普通场景中找到别人没有注意到的角度和故事。",
+        easter: "你手机相册里可能有大量‘没有发出去但舍不得删’的照片。",
+        workStyle: "适合有视觉表达空间、能够独立观察并持续创造的工作状态。"
+      },
+      {
+        key: "architect",
+        name: "建筑师",
+        alias: "蒋建师",
+        weights: { spatial: 3, logic: 2, precision: 1, creativity: 1 },
+        tagline: "你脑中的每个空间，都在等待被建成现实。",
+        personality: "有结构感、空间感和长线思维。你喜欢把想法落地，也在意功能、比例、秩序和美感之间的平衡。",
+        reason: "你的选择多次体现了对空间、结构和规划的关注。你不是只会想象，还会考虑它能否真正实现。",
+        advantage: "你能在混乱条件中构建出清晰的框架，让复杂想法变成可执行方案。",
+        easter: "你走进一个新房间，可能已经在脑中重新摆过一次家具。",
+        workStyle: "适合需要规划、设计、统筹，并兼顾实用性与创造力的工作。"
+      }
+    ];
+
+    const state = {
+      current: 0,
+      answers: [],
+      scores: {},
+      result: null
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+
+    const landing = $("#landing");
+    const quiz = $("#quiz");
+    const result = $("#result");
+
+    const startBtn = $("#startBtn");
+    const questionCount = $("#questionCount");
+    const progressBar = $("#progressBar");
+    const questionCard = $("#questionCard");
+    const questionTitle = $("#questionTitle");
+    const optionsBox = $("#options");
+    const backBtn = $("#backBtn");
+    const nextBtn = $("#nextBtn");
+
+    const careerPair = $("#careerPair");
+    const tagline = $("#tagline");
+    const resultIntro = $("#resultIntro");
+    const personality = $("#personality");
+    const reason = $("#reason");
+    const advantage = $("#advantage");
+    const easterEgg = $("#easterEgg");
+    const workStyle = $("#workStyle");
+    const shareBtn = $("#shareBtn");
+    const restartBtn = $("#restartBtn");
+    const shareTip = $("#shareTip");
+
+    function showScreen(screen) {
+      [landing, quiz, result].forEach((item) => item.classList.remove("active"));
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetScores() {
+      state.scores = {
+        precision: 0,
+        expression: 0,
+        order: 0,
+        empathy: 0,
+        logic: 0,
+        creativity: 0,
+        exploration: 0,
+        taste: 0,
+        spatial: 0,
+        history: 0
+      };
+
+      state.answers.forEach((answerIndex, questionIndex) => {
+        if (answerIndex === undefined || answerIndex === null) return;
+
+        const selectedOption = questions[questionIndex].options[answerIndex];
+        if (!selectedOption) return;
+
+        Object.entries(selectedOption.scores).forEach(([trait, score]) => {
+          state.scores[trait] += score;
+        });
+      });
+    }
+
+    function renderQuestion() {
+      const question = questions[state.current];
+      const selectedAnswer = state.answers[state.current];
+
+      questionCount.textContent = `${state.current + 1} / ${questions.length}`;
+      progressBar.style.width = `${((state.current + 1) / questions.length) * 100}%`;
+      questionTitle.textContent = question.title;
+
+      optionsBox.innerHTML = "";
+
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.type = "button";
+
+        if (selectedAnswer === index) {
+          button.classList.add("selected");
         }
 
-        // 显示题目
-        function showQuestion() {
-            const q = questions[currentQuestion];
-            document.getElementById('questionText').textContent = q.question;
-            document.getElementById('currentNum').textContent = currentQuestion + 1;
-            
-            const progress = ((currentQuestion + 1) / questions.length) * 100;
-            document.getElementById('progressBar').style.width = progress + '%';
-            document.getElementById('progressText').textContent = Math.round(progress) + '%';
+        button.innerHTML = `
+          <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+          <span>${option.text}</span>
+        `;
 
-            const container = document.getElementById('optionsContainer');
-            container.innerHTML = '';
+        button.addEventListener("click", () => {
+          state.answers[state.current] = index;
 
-            q.options.forEach((option, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-white/50 hover:border-primary/30 hover:bg-primary/5 option-hover text-slate-700 font-medium';
-                btn.innerHTML = `<span class="inline-block w-8 h-8 rounded-lg bg-slate-100 text-center leading-8 mr-3 text-slate-500 font-bold">${String.fromCharCode(65 + index)}</span>${option.text}`;
-                btn.onclick = () => selectOption(option);
-                container.appendChild(btn);
-                
-                // 逐题动画
-                btn.style.opacity = '0';
-                btn.style.transform = 'translateY(20px)';
-                setTimeout(() => {
-                    btn.style.transition = 'all 0.4s ease-out';
-                    btn.style.opacity = '1';
-                    btn.style.transform = 'translateY(0)';
-                }, index * 100);
-            });
+          [...optionsBox.children].forEach((item) => {
+            item.classList.remove("selected");
+          });
+
+          button.classList.add("selected");
+          nextBtn.disabled = false;
+        });
+
+        optionsBox.appendChild(button);
+      });
+
+      backBtn.style.visibility = state.current === 0 ? "hidden" : "visible";
+      nextBtn.disabled = selectedAnswer === undefined || selectedAnswer === null;
+      nextBtn.textContent =
+        state.current === questions.length - 1 ? "查看我的结果 →" : "下一题 →";
+
+      questionCard.classList.remove("question-in");
+      void questionCard.offsetWidth;
+      questionCard.classList.add("question-in");
+    }
+
+    function calculateResult() {
+      resetScores();
+
+      const scoredCareers = careers.map((career) => {
+        let total = 0;
+
+        Object.entries(career.weights).forEach(([trait, weight]) => {
+          total += (state.scores[trait] || 0) * weight;
+        });
+
+        return {
+          career,
+          total
+        };
+      });
+
+      scoredCareers.sort((a, b) => b.total - a.total);
+      state.result = scoredCareers[0].career;
+    }
+
+    function renderResult() {
+      const career = state.result;
+
+      careerPair.innerHTML = `
+        <span class="career-name">${career.name}</span>
+        <span class="career-alias">${career.alias}</span>
+      `;
+
+      tagline.textContent = `“${career.tagline}”`;
+      resultIntro.textContent =
+        `综合你在生活习惯、社交方式、情绪反应、兴趣偏好和处理问题方式上的选择，` +
+        `你的灵魂最接近「${career.alias}」这一型。`;
+
+      personality.textContent = career.personality;
+      reason.textContent = career.reason;
+      advantage.textContent = career.advantage;
+      easterEgg.textContent = career.easter;
+      workStyle.textContent = career.workStyle;
+      shareTip.textContent = "";
+    }
+
+    function startTest() {
+      state.current = 0;
+      state.answers = [];
+      state.result = null;
+      showScreen(quiz);
+      renderQuestion();
+    }
+
+    function showResult() {
+      calculateResult();
+      renderResult();
+      showScreen(result);
+    }
+
+    startBtn.addEventListener("click", startTest);
+
+    nextBtn.addEventListener("click", () => {
+      if (state.answers[state.current] === undefined) return;
+
+      if (state.current === questions.length - 1) {
+        showResult();
+      } else {
+        state.current += 1;
+        renderQuestion();
+      }
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (state.current > 0) {
+        state.current -= 1;
+        renderQuestion();
+      }
+    });
+
+    restartBtn.addEventListener("click", startTest);
+
+    shareBtn.addEventListener("click", async () => {
+      const career = state.result;
+
+      const shareText =
+        `我的灵魂职业是：${career.name} → ${career.alias}\n` +
+        `“${career.tagline}”\n` +
+        `快来测测你的灵魂对应什么职业！`;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "测测你的灵魂对应什么职业",
+            text: shareText
+          });
+          shareTip.textContent = "分享成功，去看看朋友们是什么职业吧！";
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(shareText);
+          shareTip.textContent = "结果文案已复制，可以粘贴到朋友圈或小红书啦！";
+        } else {
+          shareTip.textContent = shareText;
         }
-
-        // 选择选项
-        function selectOption(option) {
-            // 计分
-            for (let dim in option.dimensions) {
-                scores[dim] = (scores[dim] || 0) + option.dimensions[dim];
-            }
-
-            // 下一题或结束
-            if (currentQuestion < questions.length - 1) {
-                currentQuestion++;
-                // 切换动画
-                const card = document.querySelector('#quizPage .bg-gradient-card');
-                card.style.opacity = '0';
-                card.style.transform = 'translateX(-30px)';
-                card.style.transition = 'all 0.3s ease-in';
-                
-                setTimeout(() => {
-                    showQuestion();
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateX(0)';
-                }, 300);
-            } else {
-                showLoading();
-            }
-        }
-
-        // 显示加载
-        function showLoading() {
-            document.getElementById('quizPage').classList.add('hidden');
-            document.getElementById('loadingPage').classList.remove('hidden');
-            document.getElementById('loadingPage').classList.add('animate-fade-in');
-
-            let tipIndex = 0;
-            const tipInterval = setInterval(() => {
-                tipIndex++;
-                if (tipIndex < loadingTips.length) {
-                    document.getElementById('loadingTip').textContent = loadingTips[tipIndex];
-                }
-            }, 600);
-
-            // 模拟计算后显示结果
-            setTimeout(() => {
-                clearInterval(tipInterval);
-                showResult();
-            }, 3000);
-        }
-
-        // 显示结果
-        function showResult() {
-            document.getElementById('loadingPage').classList.add('hidden');
-            document.getElementById('resultPage').classList.remove('hidden');
-            document.getElementById('resultPage').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // 重新测试
-        function restartTest() {
-            document.getElementById('resultPage').classList.add('hidden');
-            document.getElementById('homePage').classList.remove('hidden');
-            document.getElementById('homePage').classList.add('animate-fade-in');
-            currentQuestion = 0;
-            scores = {};
-        }
-    </script>
+      } catch (error) {
+        shareTip.textContent = "分享已取消，也可以直接截图保存结果。";
+      }
+    });
+  </script>
 </body>
 </html>
